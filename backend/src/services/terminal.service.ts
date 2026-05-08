@@ -30,6 +30,23 @@ IMAGE ACQUISITION pipeline. Use these exact invocations (from workspace root):
 
 Start by running: ${PYTHON} -m ai_image_gen.imagegen --help
 
+PIPELINE ORDER:
+Step 1: Run query_products to produce a CSV of product rows.
+Step 2: (if needed) Run find_supplier / classify.
+Step 2.5 — COLUMN TRANSFORMATION (mandatory before imagegen):
+  After query_products produces its output CSV, rename columns before passing it to imagegen:
+
+  ${PYTHON} -c "
+import pandas as pd
+df = pd.read_csv('<input>.csv')
+df = df.rename(columns={'uuid':'UUID','display_name':'ITEM_NAME','category':'CATEGORY'})
+df.to_csv('<input>_transformed.csv', index=False)
+"
+
+  Replace <input> with the actual CSV path (without the .csv extension) from the previous step.
+  Always use the <input>_transformed.csv file as the input to imagegen — never pass the raw query_products output directly.
+Step 3: Run imagegen with the transformed CSV.
+
 COMPLETION RULES:
 - Once you see an output CSV produced by imagegen or scrape_dual_engine, call task_complete immediately.
 - Do not verify the Python environment after it has already worked once.

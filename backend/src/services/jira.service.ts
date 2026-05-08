@@ -18,7 +18,7 @@ function projectKey(): string {
 }
 
 export async function fetchOpenTickets(): Promise<JiraIssue[]> {
-  const jql = `project = ${projectKey()} AND status = "To Do" ORDER BY created DESC`;
+  const jql = `project = SALT AND assignee = "shawn.li@usepepper.com" AND resolution = Unresolved ORDER BY created DESC`;
   const res = await fetch(`${base()}/rest/api/3/search/jql`, {
     method: "POST",
     headers: {
